@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apple Reminders Clone</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #931ec1, #3423ac);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .app {
+      display: flex;
+      width: 100%;
+      max-width: 800px;
+      height: 600px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      position: relative;
+      background: #1c1f26;
+    }
+    .sidebar {
+      width: 240px;
+      background: #2c2f3b;
+      color: #fff;
+      padding: 25px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .top-icons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 25px;
+    }
+    .icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .icon:hover {
+      transform: scale(1.1);
+    }
+    .red { background: #ff5f57; }
+    .yellow { background: #ffbd2e; }
+    .green { background: #28c840; }
+    .search {
+      background: #414451;
+      padding: 12px 15px;
+      border-radius: 12px;
+      margin-bottom: 25px;
+      color: #ccc;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .search:hover {
+      background: #4a4e5e;
+    }
+    .search input {
+      background: transparent;
+      border: none;
+      color: white;
+      width: 100%;
+      outline: none;
+      font-size: 15px;
+    }
+    .search i {
+      color: #a0a4b0;
+    }
+    .section {
+      background: #3b3f50;
+      padding: 14px 15px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+    .section:hover {
+      background: #464a5c;
+      transform: translateX(3px);
+    }
+    .section.active {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.15);
+    }
+    .section i {
+      margin-right: 10px;
+    }
+    .lists-title {
+      margin-top: 25px;
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 12px;
+      padding-left: 10px;
+    }
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: #ddd;
+      transition: all 0.2s;
+    }
+    .list-item:hover {
+      background: #414451;
+    }
+    .list-item.active {
+      background: rgba(40, 200, 64, 0.15);
+      border: 2px solid #28c840;
+    }
+    .list-item i {
+      font-size: 18px;
+    }
+    .content {
+      flex: 1;
+      background: #1c1f26;
+      color: #fff;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .content h2 {
+      font-size: 26px;
+      margin-bottom: 25px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 5px;
+      margin-top: 10px;
+    }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      font-size: 16px;
+      color: #e0e0e0;
+      padding: 16px;
+      background: #2c2f3b;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      animation: fadeIn 0.3s ease-out;
+      position: relative;
+    }
+    .task-item:hover {
+      background: #353947;
+      transform: translateY(-2px);
+    }
+    .task-item.completed {
+      opacity: 0.7;
+    }
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: #8a8d9a;
+    }
+    .task-circle {
+      min-width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #4a4e5e;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .task-item:hover .task-circle {
+      border-color: #5d616f;
+    }
+    .task-item.completed .task-circle {
+      background: #28c840;
+      border-color: #28c840;
+    }
+    .task-item.completed .task-circle::after {
+      content: "✓";
+      color: white;
+      font-size: 12px;
+    }
+    .task-text {
+      flex: 1;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .task-category {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #3b82f6;
+      margin-top: 5px;
+      display: inline-block;
+    }
+    .task-actions {
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .task-item:hover .task-actions {
+      opacity: 1;
+    }
+    .delete-btn {
+      background: rgba(255, 59, 48, 0.1);
+      border: none;
+      color: #ff5f57;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .delete-btn:hover {
+      background: rgba(255, 59, 48, 0.2);
+      transform: scale(1.1);
+    }
+    .add-btn {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .add-btn:hover {
+      background: #2563eb;
+      transform: scale(1.05) rotate(90deg);
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+    }
+    .modal-backdrop {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+    }
+    .modal-backdrop.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal {
+      background: #2c2f3b;
+      padding: 25px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 90%;
+      max-width: 400px;
+      transform: translateY(20px);
+      transition: transform 0.3s;
+    }
+    .modal-backdrop.visible .modal {
+      transform: translateY(0);
+    }
+    .modal h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: #f0f0f0;
+    }
+    .modal input {
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid #414451;
+      outline: none;
+      background: #3b3f50;
+      color: white;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+    .modal input:focus {
+      border-color: #3b82f6;
+    }
+    .dots {
+      display: flex;
+      gap: 15px;
+      margin: 10px 0;
+    }
+    .dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .dot.selected {
+      border-color: white;
+      transform: scale(1.1);
+    }
+    .blue { background: #3b82f6; }
+    .orange { background: #ff9500; }
+    .yellowdot { background: #ffcc00; }
+    .reddot { background: #ff3b30; }
+    .purple { background: #af52de; }
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .modal-btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .add-task {
+      background: #3b82f6;
+      color: white;
+    }
+    .add-task:hover {
+      background: #2563eb;
+    }
+    .cancel-btn {
+      background: #3b3f50;
+      color: #e0e0e0;
+    }
+    .cancel-btn:hover {
+      background: #464a5c;
+    }
+    .no-tasks {
+      text-align: center;
+      color: #8a8d9a;
+      padding: 40px 20px;
+    }
+    .no-tasks i {
+      font-size: 60px;
+      margin-bottom: 20px;
+      opacity: 0.3;
+    }
+    .no-tasks h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+    .empty-category {
+      color: #8a8d9a;
+      font-style: italic;
+      padding: 20px;
+      text-align: center;
+    }
+    
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .app {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 100%;
+        padding: 20px;
+      }
+      .content {
+        padding: 25px 20px;
+      }
+      .add-btn {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        top: auto;
+        width: 60px;
+        height: 60px;
+        font-size: 30px;
+        z-index: 10;
+        animation: pulse 2s infinite;
+      }
+      .section {
+        padding: 12px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .section {
+        font-size: 15px;
+      }
+      .list-item {
+        font-size: 14px;
+      }
+      .content h2 {
+        font-size: 22px;
+      }
+      .task-item {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="sidebar">
+      <div class="top-icons">
+        <div class="icon red"></div>
+        <div class="icon yellow"></div>
+        <div class="icon green"></div>
+      </div>
+      <div class="search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search reminders..." />
+      </div>
+      <div class="section active" data-section="Today" onclick="setSection('Today', '#3b82f6')">
+        <i class="fas fa-sun"></i> Today
+      </div>
+      <div class="section" data-section="Scheduled" onclick="setSection('Scheduled', '#ff3b30')">
+        <i class="fas fa-calendar"></i> Scheduled
+      </div>
+      <div class="section" data-section="All" onclick="setSection('All', '#ffcc00')">
+        <i class="fas fa-tasks"></i> All
+      </div>
+      <div class="section" data-section="Flagged" onclick="setSection('Flagged', '#ff9500')">
+        <i class="fas fa-flag"></i> Flagged
+      </div>
+      <div class="lists-title">MY LISTS</div>
+      <div class="list-item" data-section="Reminders" onclick="setSection('Reminders', '#af52de')">
+        <i class="fas fa-list"></i> Reminders
+      </div>
+      <div class="list-item" id="completed-item" onclick="setSection('Completed', '#28c840')">
+        <i class="fas fa-check-circle"></i> Completed
+      </div>
+    </div>
+    
+    <div class="content">
+      <button class="add-btn" onclick="showModal()">+</button>
+      <h2 id="section-title"><i class="fas fa-sun"></i> Today</h2>
+      
+      <div class="task-list" id="task-list">
+        <div class="no-tasks">
+          <i class="fas fa-clipboard-list"></i>
+          <h3>No reminders yet</h3>
+          <p>Add your first reminder to get started</p>
+        </div>
+      </div>
+      
+      <div class="modal-backdrop" id="modalBackdrop">
+        <div class="modal" id="modal">
+          <h3>Add New Reminder</h3>
+          <input type="text" id="newTask" placeholder="What do you need to remember?" autofocus />
+          <p>Select category:</p>
+          <div class="dots">
+            <div class="dot blue selected" data-category="Today" onclick="selectCategory('Today')"></div>
+            <div class="dot orange" data-category="Flagged" onclick="selectCategory('Flagged')"></div>
+            <div class="dot yellowdot" data-category="Personal" onclick="selectCategory('Personal')"></div>
+            <div class="dot reddot" data-category="Urgent" onclick="selectCategory('Urgent')"></div>
+            <div class="dot purple" data-category="Work" onclick="selectCategory('Work')"></div>
+          </div>
+          <div class="modal-buttons">
+            <button class="modal-btn cancel-btn" onclick="hideModal()">Cancel</button>
+            <button class="modal-btn add-task" onclick="addTask()">Add Reminder</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Enhanced task management with completed tasks fix
+    const taskList = document.getElementById('task-list');
+    const sectionTitle = document.getElementById('section-title');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const searchInput = document.getElementById('searchInput');
+    const completedItem = document.getElementById('completed-item');
+    
+    // Task data structure
+    let tasks = JSON.parse(localStorage.getItem('reminderTasks')) || [
+      { id: 1, text: "Buy groceries for the week", completed: false, category: "Today" },
+      { id: 2, text: "Dentist appointment at 3 PM", completed: false, category: "Scheduled" },
+      { id: 3, text: "Prepare presentation for meeting", completed: true, category: "Work" },
+      { id: 4, text: "Call mom for her birthday", completed: false, category: "Personal" },
+      { id: 5, text: "Finish quarterly reports", completed: false, category: "Urgent" }
+    ];
+    
+    let currentSection = 'Today';
+    let selectedCategory = 'Today';
+    
+    // Initialize the app
+    function initApp() {
+      renderTasks();
+      attachEventListeners();
+      updateCompletedCount();
+    }
+    
+    // Set current section
+    function setSection(section, color) {
+      currentSection = section;
+      document.querySelectorAll('.section, .list-item').forEach(el => {
+        el.classList.remove('active');
+      });
+      
+      if (section === 'Completed') {
+        completedItem.classList.add('active');
+      } else {
+        document.querySelector(`[data-section="${section}"]`).classList.add('active');
+      }
+      
+      // Update section title
+      let icon = '';
+      switch(section) {
+        case 'Today': icon = '<i class="fas fa-sun"></i>'; break;
+        case 'Scheduled': icon = '<i class="fas fa-calendar"></i>'; break;
+        case 'All': icon = '<i class="fas fa-tasks"></i>'; break;
+        case 'Flagged': icon = '<i class="fas fa-flag"></i>'; break;
+        case 'Reminders': icon = '<i class="fas fa-list"></i>'; break;
+        case 'Completed': icon = '<i class="fas fa-check-circle"></i>'; break;
+      }
+      sectionTitle.innerHTML = `${icon} ${section}`;
+      sectionTitle.style.color = color;
+      
+      renderTasks();
+    }
+    
+    // Update completed tasks count
+    function updateCompletedCount() {
+      const completedCount = tasks.filter(task => task.completed).length;
+      if (completedCount > 0) {
+        completedItem.innerHTML = '<i class="fas fa-check-circle"></i> Completed <span class="count-badge">' + completedCount + '</span>';
+      } else {
+        completedItem.innerHTML = '<i class="fas fa-check-circle"></i> Completed';
+      }
+    }
+    
+    // Render tasks based on current section
+    function renderTasks() {
+      const query = searchInput.value.toLowerCase();
+      
+      // Filter tasks based on current section and search query
+      let filteredTasks = [];
+      
+      if (currentSection === 'Completed') {
+        filteredTasks = tasks.filter(task => task.completed);
+      } else if (currentSection === 'All') {
+        filteredTasks = tasks;
+      } else {
+        filteredTasks = tasks.filter(task => task.category === currentSection);
+      }
+      
+      // Apply search filter
+      if (query) {
+        filteredTasks = filteredTasks.filter(task => 
+          task.text.toLowerCase().includes(query)
+        );
+      }
+      
+      // Display tasks or empty state
+      if (filteredTasks.length === 0) {
+        if (query) {
+          taskList.innerHTML = `
+            <div class="no-tasks">
+              <i class="fas fa-search"></i>
+              <h3>No matching reminders</h3>
+              <p>Try a different search term</p>
+            </div>
+          `;
+        } else if (currentSection === 'Completed') {
+          taskList.innerHTML = `
+            <div class="no-tasks">
+              <i class="fas fa-check-circle"></i>
+              <h3>No completed tasks</h3>
+              <p>Complete some tasks to see them here</p>
+            </div>
+          `;
+        } else {
+          taskList.innerHTML = `
+            <div class="empty-category">
+              No tasks in ${currentSection}. Add a new task to get started.
+            </div>
+          `;
+        }
+        return;
+      }
+      
+      taskList.innerHTML = '';
+      
+      filteredTasks.forEach(task => {
+        const taskElement = document.createElement('div');
+        taskElement.className = `task-item ${task.completed ? 'completed' : ''}`;
+        taskElement.dataset.id = task.id;
+        
+        taskElement.innerHTML = `
+          <div class="task-circle"></div>
+          <div class="task-text">
+            ${task.text}
+            <div class="task-category">${task.category}</div>
+          </div>
+          <div class="task-actions">
+            <button class="delete-btn" onclick="deleteTask(${task.id})">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        `;
+        
+        // Add click event to mark as complete
+        taskElement.querySelector('.task-circle').addEventListener('click', () => {
+          toggleTaskCompleted(task.id);
+        });
+        
+        taskList.appendChild(taskElement);
+      });
+    }
+    
+    // Toggle task completed status
+    function toggleTaskCompleted(id) {
+      const task = tasks.find(task => task.id === id);
+      if (task) {
+        task.completed = !task.completed;
+        saveTasks();
+        renderTasks();
+        updateCompletedCount();
+      }
+    }
+    
+    // Delete a task
+    function deleteTask(id) {
+      if (confirm('Are you sure you want to delete this reminder?')) {
+        tasks = tasks.filter(task => task.id !== id);
+        saveTasks();
+        renderTasks();
+        updateCompletedCount();
+      }
+    }
+    
+    // Show add task modal
+    function showModal() {
+      document.getElementById('newTask').value = '';
+      modalBackdrop.classList.add('visible');
+      document.getElementById('newTask').focus();
+    }
+    
+    // Hide modal
+    function hideModal() {
+      modalBackdrop.classList.remove('visible');
+    }
+    
+    // Select category in modal
+    function selectCategory(category) {
+      selectedCategory = category;
+      document.querySelectorAll('.dot').forEach(dot => {
+        dot.classList.remove('selected');
+      });
+      document.querySelector(`.dot[data-category="${category}"]`).classList.add('selected');
+    }
+    
+    // Add new task
+    function addTask() {
+      const taskText = document.getElementById('newTask').value.trim();
+      if (!taskText) return;
+      
+      const newTask = {
+        id: Date.now(),
+        text: taskText,
+        completed: false,
+        category: selectedCategory
+      };
+      
+      tasks.push(newTask);
+      saveTasks();
+      renderTasks();
+      hideModal();
+    }
+    
+    // Save tasks to localStorage
+    function saveTasks() {
+      localStorage.setItem('reminderTasks', JSON.stringify(tasks));
+    }
+    
+    // Attach event listeners
+    function attachEventListeners() {
+      // Search functionality
+      searchInput.addEventListener('input', renderTasks);
+      
+      // Close modal when clicking outside
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) {
+          hideModal();
+        }
+      });
+      
+      // Add task on Enter key
+      document.getElementById('newTask').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          addTask();
+        }
+      });
+    }
+    
+    // Initialize the app
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
